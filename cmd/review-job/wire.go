@@ -11,6 +11,7 @@ import (
 	"review-job/internal/biz"
 	"review-job/internal/conf"
 	"review-job/internal/data"
+	"review-job/internal/job"
 	"review-job/internal/server"
 	"review-job/internal/service"
 
@@ -19,6 +20,6 @@ import (
 )
 
 // wireApp init kratos application.
-func wireApp(*conf.Server, *conf.Data, *slog.Logger) (*kratos.App, func(), error) {
-	panic(wire.Build(server.ProviderSet, data.ProviderSet, biz.ProviderSet, service.ProviderSet, newApp))
+func wireApp(*conf.Server, *conf.Data, *slog.Logger, *conf.Kafka, *conf.Elasticsearch) (*kratos.App, func(), error) {
+	panic(wire.Build(server.ProviderSet, data.ProviderSet, biz.ProviderSet, service.ProviderSet, job.ProviderSet, newApp))
 }

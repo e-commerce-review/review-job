@@ -25,11 +25,11 @@ type ESClient struct {
 	index string
 }
 
-func NewJobWorker(kafkaReader *kafka.Reader, esClient *ESClient, logger slog.Logger) *JobWorker {
+func NewJobWorker(kafkaReader *kafka.Reader, esClient *ESClient, logger *slog.Logger) *JobWorker {
 	return &JobWorker{
 		kafkaReader: kafkaReader,
 		esClient:    esClient,
-		log:         &logger,
+		log:         logger,
 	}
 }
 

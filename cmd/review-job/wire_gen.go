@@ -7,13 +7,14 @@
 package main
 
 import (
+	"github.com/go-kratos/kratos/v3"
+	"log/slog"
 	"review-job/internal/biz"
 	"review-job/internal/conf"
 	"review-job/internal/data"
+	"review-job/internal/job"
 	"review-job/internal/server"
 	"review-job/internal/service"
-	"github.com/go-kratos/kratos/v3"
-	"log/slog"
 )
 
 import (
@@ -23,7 +24,7 @@ import (
 // Injectors from wire.go:
 
 // wireApp init kratos application.
-func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) (*kratos.App, func(), error) {
+func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger, kafka *conf.Kafka, elasticsearch *conf.Elasticsearch) (*kratos.App, func(), error) {
 	dataData, cleanup, err := data.NewData(confData)
 	if err != nil {
 		return nil, nil, err
@@ -33,7 +34,14 @@ func wireApp(confServer *conf.Server, confData *conf.Data, logger *slog.Logger) 
 	todoService := service.NewTodoService(todoUsecase)
 	grpcServer := server.NewGRPCServer(confServer, todoService)
 	httpServer := server.NewHTTPServer(confServer, todoService)
-	app := newApp(logger, grpcServer, httpServer)
+	reader := job.NewKafkaReader(kafka)
+	esClient, err := job.NewESClient(elasticsearch)
+	if err != nil {
+		cleanup()
+		return nil, nil, err
+	}
+	jobWorker := job.NewJobWorker(reader, esClient, logger)
+	app := newApp(logger, grpcServer, httpServer, jobWorker)
 	return app, func() {
 		cleanup()
 	}, nil
