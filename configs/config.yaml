@@ -1,0 +1,26 @@
+server:
+  http:
+    addr: 0.0.0.0:8000
+    timeout: 1s
+  grpc:
+    addr: 0.0.0.0:9000
+    timeout: 1s
+data:
+  database:
+    driver: mysql
+    source: root:root@tcp(127.0.0.1:3306)/test?parseTime=True&loc=Local
+  redis:
+    addr: 127.0.0.1:6379
+    read_timeout: 0.2s
+    write_timeout: 0.2s
+kafka:
+  brokers:
+    - kafka:9092
+  topic: review_service_cdc
+  group_id: review-job
+  version: 3.7.0
+
+elasticsearch:
+  addresses:
+    - http://elasticsearch:9200
+  review_index: review_info
