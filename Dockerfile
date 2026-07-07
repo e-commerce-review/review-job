@@ -1,9 +1,16 @@
-FROM golang:1.25 AS builder
+FROM golang:1.26 AS builder
 
-COPY . /src
 WORKDIR /src
 
-RUN GOPROXY=https://goproxy.cn make build
+COPY go.mod go.sum ./
+RUN GOPROXY=https://goproxy.cn go mod download
+
+COPY . .
+
+ARG VERSION=docker
+ARG SERVICE_NAME=review-job
+
+RUN GOPROXY=https://goproxy.cn go build -ldflags "-X main.Version=${VERSION} -X main.Name=${SERVICE_NAME}" -o ./bin/review-job ./cmd/review-job
 
 FROM debian:stable-slim
 
@@ -21,4 +28,4 @@ EXPOSE 8000
 EXPOSE 9000
 VOLUME /data/conf
 
-CMD ["./server", "-conf", "/data/conf"]
+CMD ["./review-job", "-conf", "/data/conf"]

@@ -7,7 +7,7 @@ import (
 	"log/slog"
 	"review-job/internal/conf"
 
-	"github.com/elastic/go-elasticsearch/v9"
+	"github.com/elastic/go-elasticsearch/v8"
 	"github.com/segmentio/kafka-go"
 )
 
@@ -49,13 +49,9 @@ func NewESClient(cfg *conf.Elasticsearch) (*ESClient, error) {
 		return nil, errors.New("elasticsearch review_index is empty")
 	}
 
-	opts := []elasticsearch.Option{}
-
-	if len(cfg.Addresses) > 0 {
-		opts = append(opts, elasticsearch.WithAddresses(cfg.Addresses...))
-	}
-
-	client, err := elasticsearch.NewTyped(opts...)
+	client, err := elasticsearch.NewTypedClient(elasticsearch.Config{
+		Addresses: cfg.Addresses,
+	})
 	if err != nil {
 		return nil, err
 	}
@@ -69,7 +65,7 @@ func NewESClient(cfg *conf.Elasticsearch) (*ESClient, error) {
 // Msg 定义kafka中接收到的数据
 type Msg struct {
 	Type     string `json:"type"`
-	Database string `json:"databse"`
+	Database string `json:"database"`
 	Table    string `json:"table"`
 	IsDdl    bool   `json:"isDdl"`
 	Data     []map[string]interface{}
