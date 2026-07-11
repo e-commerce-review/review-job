@@ -100,6 +100,10 @@ func (jw JobWorker) Start(ctx context.Context) error {
 			jw.log.Error("unmarshal msg from kafka failed", "err", err)
 			continue
 		}
+		if msg.Table != "review_info" {
+			jw.log.Debug("skip non-review_info cdc message", "table", msg.Table, "type", msg.Type)
+			continue
+		}
 
 		if msg.Type == "INSERT" {
 			for idx := range msg.Data {
